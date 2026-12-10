@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = 'KB500 Studio'
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 DEFAULT_PORT = 47500
 FROZEN = bool(getattr(sys, 'frozen', False))
 PKG = Path(__file__).resolve().parent
@@ -30,6 +30,36 @@ def data_dir() -> Path:
         d = ROOT / 'data'
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def default_lang() -> str:
+    """Windows arayüz dili Türkçe ise 'tr', değilse 'en'."""
+    try:
+        import ctypes
+        return 'tr' if (ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF) == 0x1F else 'en'
+    except Exception:
+        return 'tr'
+
+
+_instance_mutex = None
+
+
+def single_instance() -> bool:
+    """Arka plan hizmetinin tek kopyası olmamızı sağlar; başka bir kopya çalışıyorsa False."""
+    global _instance_mutex
+    if sys.platform != 'win32':
+        return True
+    import ctypes
+    k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+    handle = k32.CreateMutexW(None, False, 'Local\\KB500StudioService')
+    if ctypes.get_last_error() == 183:      # ERROR_ALREADY_EXISTS
+        if handle:
+            k32.CloseHandle(ctypes.c_void_p(handle))
+        return False
+    _instance_mutex = handle                # süreç yaşadıkça tutulur
+    return True
 
 
 def launch_command(*args: str) -> list[str]:

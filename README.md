@@ -20,6 +20,7 @@ dosyasını indirip çalıştır. Yönetici izni istemez, yalnızca senin kullan
 - Program arka planda çalışır; saatin yanındaki simgeye tıklayınca penceresi açılır. Pencereyi kapatmak
   ışıkları durdurmaz. Tamamen kapatmak için simgeye sağ tıkla → **Çıkış**.
 - Simgenin menüsünden profil değiştirilir, ışıklar açılıp kapatılır.
+- Arayüz dili Türkçe veya İngilizce olabilir: ⚙ Ayarlar → **Dil · Language**. İlk açılışta Windows'un diline göre seçilir.
 - Kısayollar (⚙ Ayarlar’dan kapatılabilir):
 
   | Kısayol | İşlev |
@@ -69,7 +70,7 @@ Profiller kurulu sürümde `%APPDATA%\KB500 Studio\profiles.json` dosyasında, k
 | `kb500/hotkeys.py` | Genel kısayollar |
 | `kb500/tray.py`, `kb500/window.py` | Tepsi simgesi ve uygulama penceresi |
 | `kb500/uninstall.py` | Kaldırıcı |
-| `kb500/web/` | Arayüz (HTML/CSS/JS) |
+| `kb500/web/` | Arayüz (HTML/CSS/JS); `i18n.js` İngilizce çeviri tablosu |
 | `installer/`, `build.py` | Setup programı ve derleme betiği |
 
 ## Protokol notları

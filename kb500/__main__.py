@@ -11,6 +11,7 @@ import argparse
 import ctypes
 import sys
 import threading
+import time
 
 from .paths import APP_NAME, DEFAULT_PORT, FROZEN
 
@@ -37,6 +38,17 @@ def main() -> None:
     from .window import run_window, service_alive, spawn_window
     if args.window:
         run_window(args.port)
+        return
+
+    from .paths import single_instance
+    if not single_instance():
+        # hizmet zaten çalışıyor (ya da şu an açılıyor): ikinci bir ışık motoru başlatma, yalnızca pencereyi aç
+        if not args.background:
+            for _ in range(20):
+                if service_alive(args.port):
+                    run_window(args.port)
+                    break
+                time.sleep(0.25)
         return
 
     from .engine import Engine

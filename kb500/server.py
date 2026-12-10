@@ -142,6 +142,11 @@ def make_server(store: Store, engine: Engine, hotkeys, port: int, on_quit) -> Th
                 return
             self._json({'error': 'not found'}, 404)
 
-    srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    class Server(ThreadingHTTPServer):
+        # Windows'ta SO_REUSEADDR, aynı bağlantı noktasına ikinci bir sürecin de bağlanmasına izin verir;
+        # kapalı olmalı ki ikinci kopya "port dolu" hatası alsın.
+        allow_reuse_address = False
+
+    srv = Server(('127.0.0.1', port), Handler)
     srv.daemon_threads = True
     return srv

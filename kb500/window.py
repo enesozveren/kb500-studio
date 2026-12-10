@@ -31,6 +31,8 @@ def service_alive(port: int) -> bool:
 def spawn_window(port: int) -> None:
     """Pencereyi ayrı süreçte aç (zaten açıksa öne getirir)."""
     try:
+        if sys.platform == 'win32':     # açılan pencere öne gelebilsin (tepsi simgesine tıklanınca)
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
         flags = 0x00000008 | 0x08000000 if sys.platform == 'win32' else 0   # DETACHED_PROCESS | CREATE_NO_WINDOW
         subprocess.Popen(launch_command('--window', '--port', str(port)), close_fds=True, creationflags=flags)
     except OSError:
@@ -42,10 +44,11 @@ def _focus_existing() -> bool:
     global _mutex_handle
     if sys.platform != 'win32':
         return False
-    k32, u32 = ctypes.windll.kernel32, ctypes.windll.user32
+    k32, u32 = ctypes.WinDLL('kernel32', use_last_error=True), ctypes.windll.user32
     k32.CreateMutexW.restype = ctypes.c_void_p
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
     _mutex_handle = k32.CreateMutexW(None, False, _MUTEX)
-    if k32.GetLastError() != 183:      # ERROR_ALREADY_EXISTS
+    if ctypes.get_last_error() != 183:      # ERROR_ALREADY_EXISTS
         return False
     u32.FindWindowW.restype = ctypes.c_void_p
     hwnd = u32.FindWindowW(None, APP_NAME)
@@ -82,7 +85,7 @@ def run_window(port: int) -> None:
         webview.settings['ALLOW_DOWNLOADS'] = True          # profil yedeğini kaydedebilmek için
         webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
         win = webview.create_window(APP_NAME, url, js_api=api, width=1240, height=940, min_size=(920, 620),
-                                    background_color='#0d0f14', text_select=False)
+                                    background_color='#0a0a0b', text_select=False)
         api._window = win
         kw = {}
         if FROZEN:

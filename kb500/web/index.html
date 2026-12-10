@@ -8,77 +8,107 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="brand"><span class="logo"></span>KB500 Studio</div>
-  <div id="status" class="pill off">Bağlanıyor…</div>
-  <div class="spacer"></div>
-  <div class="profiles">
-    <select id="profile" title="Profil"></select>
-    <button id="pNew" title="Yeni profil">＋</button>
-    <button id="pDup" title="Profili çoğalt">⧉</button>
-    <button id="pRen" title="Yeniden adlandır">✎</button>
-    <button id="pDel" title="Profili sil">🗑</button>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 30 18" aria-hidden="true"><path d="M7 0h9l-7 18H0z"/><path d="M19 0h11l-7 18H12z" opacity=".45"/></svg>
+    <b>KB500</b><span>STUDIO</span>
   </div>
-  <label class="bright" title="Genel parlaklık">☀ <input id="brightness" type="range" min="0" max="1" step="0.01"></label>
-  <button id="power" class="toggle" title="Işıkları aç / kapat">⏻</button>
-  <button id="settingsBtn" title="Ayarlar">⚙</button>
+  <div id="status" class="dev off"><i></i><span id="stState" data-t>Bağlanıyor…</span></div>
+  <div class="spacer"></div>
+  <label class="bright">
+    <span data-t>Parlaklık</span>
+    <input id="brightness" type="range" min="0" max="1" step="0.01">
+    <output id="brightOut"></output>
+  </label>
+  <button id="power" class="power" data-t-title="Işıkları aç / kapat">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v9M7.5 6.5a7 7 0 1 0 9 0"/></svg><span id="powerText"></span>
+  </button>
 </header>
 
-<main>
-  <section class="stage">
-    <svg id="kb" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="selbar">
-      <span class="hint">Tuş seç:</span>
-      <span id="chips"></span>
-      <span id="selCount" class="count"></span>
+<div class="shell">
+  <aside>
+    <div class="cap side">
+      <span data-t>Profiller</span>
+      <span class="tools">
+        <button id="pNew" class="ib" data-t-title="Yeni profil"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="pDup" class="ib" data-t-title="Profili çoğalt"><svg class="ic" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11"/></svg></button>
+        <button id="pRen" class="ib" data-t-title="Yeniden adlandır"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+        <button id="pDel" class="ib" data-t-title="Profili sil"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+      </span>
     </div>
-  </section>
+    <div id="profiles" class="plist"></div>
+    <div class="spacer"></div>
+    <dl id="devinfo" class="devinfo"></dl>
+    <button id="settingsBtn" class="navbtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M15 4v6M9 14v6"/></svg><span data-t>Ayarlar</span>
+    </button>
+  </aside>
 
-  <section class="panel">
-    <div class="tabs">
-      <button id="tabSw" class="tab">Canlı efektler<small>yazılım açıkken · sınırsız özelleştirme</small></button>
-      <button id="tabHw" class="tab">Klavye hafızası<small>yazılım kapalıyken de çalışır</small></button>
-    </div>
-    <div id="view"></div>
-  </section>
-</main>
+  <main>
+    <section class="stage">
+      <div class="cap"><span data-t>Önizleme</span><span id="selCount" class="count"></span></div>
+      <div class="deck"><svg id="kb" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="selbar">
+        <span class="hint" data-t>Tuş seç</span>
+        <span id="chips"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button id="tabSw" class="tab"><b data-t>Canlı efektler</b><small data-t>yazılım açıkken · sınırsız özelleştirme</small></button>
+        <button id="tabHw" class="tab"><b data-t>Klavye hafızası</b><small data-t>yazılım kapalıyken de çalışır</small></button>
+      </div>
+      <div id="view"></div>
+    </section>
+  </main>
+</div>
 
 <dialog id="settings">
-  <h3>Ayarlar</h3>
-  <label class="row">Kare hızı <output id="fpsOut"></output><input id="fps" type="range" min="10" max="60" step="5"></label>
-  <label class="row">Yazılım kapanınca
-    <select id="onExit">
-      <option value="hardware">Profilin “Klavye hafızası” ayarına dön</option>
-      <option value="keep">Son görüntüyü bırak</option>
-    </select>
-  </label>
-  <label class="row check"><input id="autostart" type="checkbox"> Windows açılınca arka planda başlat</label>
-  <label class="row check"><input id="hotkeys" type="checkbox"> Kısayol tuşlarını kullan</label>
-  <div id="hotkeyList" class="keys"></div>
-  <p class="note" id="hotkeyNote"></p>
-  <div class="row">Profil yedeği (format atmadan önce kaydet, kurduktan sonra geri yükle)
-    <div class="rowbtn">
-      <a id="export" class="btn" href="/api/export" download>Yedeği kaydet…</a>
-      <button id="import">Yedekten geri yükle…</button>
-      <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <h3 data-t>Ayarlar</h3>
+  <div class="dbody">
+    <div class="row"><span>Dil · Language</span>
+      <div class="seg" id="lang"><button data-lang="tr">Türkçe</button><button data-lang="en">English</button></div>
     </div>
+    <label class="row"><span><span data-t>Kare hızı</span><output id="fpsOut"></output></span>
+      <input id="fps" type="range" min="10" max="60" step="5"></label>
+    <label class="row"><span data-t>Yazılım kapanınca</span>
+      <select id="onExit">
+        <option value="hardware" data-t>Profilin “Klavye hafızası” ayarına dön</option>
+        <option value="keep" data-t>Son görüntüyü bırak</option>
+      </select>
+    </label>
+    <label class="row check"><input id="autostart" type="checkbox"><span data-t>Windows açılınca arka planda başlat</span></label>
+    <label class="row check"><input id="hotkeys" type="checkbox"><span data-t>Kısayol tuşlarını kullan</span></label>
+    <div id="hotkeyList" class="keys"></div>
+    <p class="note" id="hotkeyNote" data-t>Klavyedeki Fn kısayolları yalnızca “Klavye hafızası” profillerinde etkilidir; canlı efektlerde ışıkları yazılım çizdiği için bu kısayolları kullan.</p>
+    <div class="row"><span data-t>Profil yedeği (format atmadan önce kaydet, kurduktan sonra geri yükle)</span>
+      <div class="rowbtn">
+        <a id="export" class="btn" href="/api/export" download data-t>Yedeği kaydet…</a>
+        <button id="import" data-t>Yedekten geri yükle…</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <p class="muted" id="about"></p>
   </div>
-  <p class="muted" id="about"></p>
   <div class="actions">
-    <button id="quit" class="danger">Yazılımı kapat</button>
-    <button id="settingsClose" class="primary">Tamam</button>
+    <button id="quit" class="danger" data-t>Yazılımı kapat</button>
+    <button id="settingsClose" class="primary" data-t>Tamam</button>
   </div>
 </dialog>
 
 <dialog id="ask">
-  <p id="askText"></p>
-  <input id="askInput" type="text" maxlength="60">
+  <div class="dbody">
+    <p id="askText"></p>
+    <input id="askInput" type="text" maxlength="60">
+  </div>
   <div class="actions">
-    <button id="askCancel">Vazgeç</button>
-    <button id="askOk" class="primary">Tamam</button>
+    <button id="askCancel" data-t>Vazgeç</button>
+    <button id="askOk" class="primary" data-t>Tamam</button>
   </div>
 </dialog>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

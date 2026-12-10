@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .effects import EFFECTS, PALETTES, _HEX, clean_keymap, clean_params
 from .layout import BY_NAME, KEYS
-from .paths import data_dir
+from .paths import data_dir, default_lang
 
 HW_MODES = [
     {'id': 0, 'name': 'Sabit', 'color': True, 'colorful': False, 'direction': False, 'speed': False},
@@ -114,6 +114,7 @@ def clean_store(raw) -> dict:
             'fps': int(_num(s.get('fps'), 10, 60, 30)),
             'onExit': s.get('onExit') if s.get('onExit') in ('hardware', 'keep') else 'hardware',
             'hotkeys': bool(s.get('hotkeys', True)),
+            'lang': s.get('lang') if s.get('lang') in ('tr', 'en') else default_lang(),
         },
         'profiles': profiles,
     }
