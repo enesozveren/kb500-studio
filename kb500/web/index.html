@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KB500 Studio</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"></span>KB500 Studio</div>
+  <div id="status" class="pill off">Bağlanıyor…</div>
+  <div class="spacer"></div>
+  <div class="profiles">
+    <select id="profile" title="Profil"></select>
+    <button id="pNew" title="Yeni profil">＋</button>
+    <button id="pDup" title="Profili çoğalt">⧉</button>
+    <button id="pRen" title="Yeniden adlandır">✎</button>
+    <button id="pDel" title="Profili sil">🗑</button>
+  </div>
+  <label class="bright" title="Genel parlaklık">☀ <input id="brightness" type="range" min="0" max="1" step="0.01"></label>
+  <button id="power" class="toggle" title="Işıkları aç / kapat">⏻</button>
+  <button id="settingsBtn" title="Ayarlar">⚙</button>
+</header>
+
+<main>
+  <section class="stage">
+    <svg id="kb" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="selbar">
+      <span class="hint">Tuş seç:</span>
+      <span id="chips"></span>
+      <span id="selCount" class="count"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button id="tabSw" class="tab">Canlı efektler<small>yazılım açıkken · sınırsız özelleştirme</small></button>
+      <button id="tabHw" class="tab">Klavye hafızası<small>yazılım kapalıyken de çalışır</small></button>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <h3>Ayarlar</h3>
+  <label class="row">Kare hızı <output id="fpsOut"></output><input id="fps" type="range" min="10" max="60" step="5"></label>
+  <label class="row">Yazılım kapanınca
+    <select id="onExit">
+      <option value="hardware">Profilin “Klavye hafızası” ayarına dön</option>
+      <option value="keep">Son görüntüyü bırak</option>
+    </select>
+  </label>
+  <label class="row check"><input id="autostart" type="checkbox"> Windows açılınca arka planda başlat</label>
+  <label class="row check"><input id="hotkeys" type="checkbox"> Kısayol tuşlarını kullan</label>
+  <div id="hotkeyList" class="keys"></div>
+  <p class="note" id="hotkeyNote"></p>
+  <div class="row">Profil yedeği (format atmadan önce kaydet, kurduktan sonra geri yükle)
+    <div class="rowbtn">
+      <a id="export" class="btn" href="/api/export" download>Yedeği kaydet…</a>
+      <button id="import">Yedekten geri yükle…</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <p class="muted" id="about"></p>
+  <div class="actions">
+    <button id="quit" class="danger">Yazılımı kapat</button>
+    <button id="settingsClose" class="primary">Tamam</button>
+  </div>
+</dialog>
+
+<dialog id="ask">
+  <p id="askText"></p>
+  <input id="askInput" type="text" maxlength="60">
+  <div class="actions">
+    <button id="askCancel">Vazgeç</button>
+    <button id="askOk" class="primary">Tamam</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
